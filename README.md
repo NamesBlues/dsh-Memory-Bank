@@ -114,7 +114,7 @@ The note body, in Markdown.
 
 - `kind` is `note`, `summary` (one per conversation), or `digest` (the single bank overview).
 - The front matter is one line of JSON; the body is free Markdown, so the bank can be read and edited by hand.
-- A duplicate title gets a short id suffix on the folder (`项目状态-4d3c`); the displayed title stays unchanged.
+- A duplicate title gets a short id suffix on the folder (`项目状态-a1b2`); the displayed title stays unchanged.
 - Windows-illegal characters and reserved names are replaced in the folder name only.
 - Editing the title moves the folder, keeping the entry id and body.
 - A folder whose `memory.md` has no front matter still loads: the folder name becomes the title and the whole file becomes the body.
