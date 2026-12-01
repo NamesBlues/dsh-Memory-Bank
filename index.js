@@ -5,8 +5,9 @@
  *
  *  - the agent reaches it through the `remember` tool (list / read / create /
  *    update / delete), so it can recall and maintain notes across sessions;
- *  - the human reaches it through the settings page (client.js), which talks to
- *    the small JSON route below over the existing authenticated connection.
+ *  - the human reaches it through the Memory panel in the sidebar (client.js),
+ *    which talks to the small JSON route below over the existing authenticated
+ *    connection.
  *
  * Both callers run through the same store functions, so the two surfaces cannot
  * drift apart. Records live in a schema-validated storage domain, not in the
@@ -372,7 +373,7 @@ function registerTool(ctx, store) {
       'Read and maintain your persistent memory bank — durable notes that survive this session: user preferences, project facts, decisions, and anything worth recalling later.',
       'Actions: `list` (optionally filtered by `query`, newest first), `read` (one entry by `id`), `create` (new entry from `title` + `content`, with optional `tags`), `update` (change `title`, `content`, or `tags` of `id`), `delete` (remove `id`).',
       'Entries the user pinned are already visible in the "Always-on memory" block of your prompt; everything else must be fetched with `list` before you rely on it. Only the user can pin or unpin entries.',
-      'The user can see and edit the same bank in Settings → Memory, so keep entries short, factual, and written for both audiences. List before assuming nothing is stored.',
+      'The user can see and edit the same bank in the sidebar Memory panel, so keep entries short, factual, and written for both audiences. List before assuming nothing is stored.',
     ].join(' '),
     parameters: {
       type: 'object',
@@ -457,7 +458,7 @@ function registerPromptSection(ctx, residentText) {
     'Entries the user pinned appear under "Always-on memory" in every prompt and are standing instructions; the rest of the bank must be retrieved with `remember list` before you rely on it.',
     'Use it to recall durable user preferences, project constraints, and agreed decisions instead of re-deriving them from the conversation.',
     'Write entries that stay true across sessions and useful to the user; do not store secrets, transient task state, or long transcripts.',
-    'The user can view and edit the same entries in Settings → Memory, and only the user can pin entries.',
+    'The user can view and edit the same entries in the sidebar Memory panel, and only the user can pin entries.',
   ].join(' ')
   ctx.effect(
     () => ctx.systemPrompt.section({ name: 'memory-bank', order: 2450, text }),
@@ -470,8 +471,8 @@ function registerPromptSection(ctx, residentText) {
 }
 
 /**
- * JSON route for the settings page. It reuses the connection's browser trust
- * fence, so a foreign page cannot read or write the bank.
+ * JSON route for the sidebar Memory panel. It reuses the connection's browser
+ * trust fence, so a foreign page cannot read or write the bank.
  */
 function registerHttpRoute(ctx, store) {
   const connection = () => {

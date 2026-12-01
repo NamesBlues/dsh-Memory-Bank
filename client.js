@@ -1,7 +1,7 @@
 /**
  * dsh-memory-bank — Client half.
  *
- * A Settings page ("Memory") for the same durable bank the `remember` tool
+ * The sidebar "Memory" panel for the same durable bank the `remember` tool
  * uses. Reads and writes go through the Host route /dsh-memory/api over the
  * existing authenticated connection; the Host owns validation, ids, and
  * storage, so the human and the agent always see one bank.
@@ -152,7 +152,18 @@ window.__ModuleLoader__.load({
     /* ── styles (theme tokens only; literal colors stay in the artwork) ──── */
 
     const S = {
-      page: { display: 'flex', flexDirection: 'column', gap: 14, fontSize: 13, color: 'var(--dsw-alias-label-primary)' },
+      // The main-panel seat is the whole central column: fill it, own the scroll,
+      // and keep the reading column centered instead of stretching on wide windows.
+      page: {
+        height: '100%', boxSizing: 'border-box', overflowY: 'auto',
+        background: 'var(--dsw-alias-bg-base)',
+      },
+      inner: {
+        display: 'flex', flexDirection: 'column', gap: 14, fontSize: 13,
+        color: 'var(--dsw-alias-label-primary)',
+        width: '100%', maxWidth: 860, margin: '0 auto',
+        padding: '24px 28px 40px', boxSizing: 'border-box',
+      },
       head: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
       headText: { display: 'flex', flexDirection: 'column', gap: 4, minWidth: 240, flex: '1 1 260px' },
       title: { margin: 0, fontSize: 15, fontWeight: 600, lineHeight: 1.3 },
@@ -736,7 +747,10 @@ window.__ModuleLoader__.load({
         'div',
         { style: S.page },
         h(
-          'header',
+          'div',
+          { style: S.inner },
+          h(
+            'header',
           { style: S.head },
           h(
             'div',
@@ -795,18 +809,54 @@ window.__ModuleLoader__.load({
             )
           : null,
         listBody,
+        ),
+      )
+    }
+
+    /* Sidebar seat: the shell owns the button, this is only the glyph. */
+    function PanelIcon(props) {
+      const size = Number.isFinite(props?.size) ? props.size : 20
+      const active = props?.active === true
+      return h(
+        'svg',
+        {
+          width: size,
+          height: size,
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.6,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': true,
+          focusable: 'false',
+        },
+        h('rect', {
+          x: 4,
+          y: 3.5,
+          width: 16,
+          height: 17,
+          rx: 3,
+          fill: active ? 'currentColor' : 'none',
+          fillOpacity: active ? 0.14 : 0,
+        }),
+        h('path', { d: 'M8 8.5h8M8 12h8M8 15.5h5' }),
       )
     }
 
     function register(ctx) {
-      ctx.slots.inject('settings.section', () =>
+      const label = () => makeT(readLanguage(ctx.locale))('meta.title')
+      // Sidebar entry: the list id addresses the `main` panel of the same key.
+      ctx.slots.inject('sidebar.panellist', () =>
         ctx.slots.register(
-          {
-            name: 'settings.section',
-            id: 'memory-bank',
-            order: 27,
-            label: () => makeT(readLanguage(ctx.locale))('meta.title'),
-          },
+          { name: 'sidebar.panellist', id: 'memory-bank', order: 20, label },
+          PanelIcon,
+        ),
+      )
+      // Central panel content.
+      ctx.slots.inject('main', () =>
+        ctx.slots.register(
+          { name: 'main', key: 'memory-bank' },
           (props) => h(MemoryPage, Object.assign({}, props, { ctx })),
         ),
       )

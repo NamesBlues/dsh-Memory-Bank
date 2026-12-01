@@ -2,7 +2,7 @@
   "name": "dsh-memory-bank",
   "version": "1.0.0",
   "type": "module",
-  "description": "Durable memory bank for DeepSeek Harness, shared by the agent (remember tool) and the human (Settings page).",
+  "description": "Durable memory bank for DeepSeek Harness, shared by the agent (remember tool) and the human (sidebar panel).",
   "license": "MIT",
   "icon": "./icon.svg",
   "keywords": [
@@ -48,7 +48,7 @@
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-client-ui-settings"
+        "@deepseek-ai/dsh-client-ui-sidebar"
       ]
     }
   }

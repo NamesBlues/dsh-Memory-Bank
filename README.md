@@ -2,19 +2,19 @@
 
 A durable memory bank for [DeepSeek Harness](https://github.com/deepseek-ai) (DSH), shared by the agent and the human.
 
-The agent reads and maintains it through a `remember` tool. You manage the same bank from **Settings → Memory**. A small set of entries you pin is injected into every request as standing context; everything else is retrieved on demand. No build step, no external dependencies, no network calls.
+The agent reads and maintains it through a `remember` tool. You manage the same bank from the **Memory** panel in the sidebar. A small set of entries you pin is injected into every request as standing context; everything else is retrieved on demand. No build step, no external dependencies, no network calls.
 
 ```
 Agent ── remember tool ──┐
                          ├── Host store ── storage domain ── ~/.dsh/storages/
-Human ── Settings page ──┘
+Human ── sidebar panel ──┘
 ```
 
 ## Features
 
-- **One bank, two callers.** The agent's tool and the settings page both go through the same Host store methods, so the two surfaces cannot drift.
+- **One bank, two callers.** The agent's tool and the sidebar panel both go through the same Host store methods, so the two surfaces cannot drift.
 - **Always-on entries.** Pin the entries that define identity, boundaries, or hard preferences; they are re-rendered into the system prompt on every model step. Unpinned entries stay out of the prompt and cost nothing until retrieved.
-- **Human-controlled pinning.** Only the settings page can pin or unpin. The agent's tool has no `pinned` parameter, and the Host ignores a pin in the agent's update path — an agent cannot grant itself new boundaries.
+- **Human-controlled pinning.** Only the sidebar panel can pin or unpin. The agent's tool has no `pinned` parameter, and the Host ignores a pin in the agent's update path — an agent cannot grant itself new boundaries.
 - **Bounded always-on budget.** 2000 characters total (title + content + tags). A pin that would exceed it is rejected with the used / incoming numbers, and the page shows a running counter.
 - **Durable and schema-validated.** Records live in a DSH storage domain backed by the JSON storage backend, independent of any session log.
 - **Bilingual UI.** English and Chinese, following the DSH locale.
@@ -22,7 +22,7 @@ Human ── Settings page ──┘
 
 ## Install
 
-Requires DSH with the web surface (the Settings page is a `settings.section` client plugin).
+Requires DSH with the web surface: the client half registers a `sidebar.panellist` icon and the matching `main` panel.
 
 In DSH's plugin install dialog, paste one of:
 
@@ -36,7 +36,7 @@ or the absolute path to a local checkout:
 C:\path\to\dsh-Memory-Bank
 ```
 
-Then open **Settings → Memory**. The plugin row id is `memory-bank`; the package name is `dsh-memory-bank`.
+Then click the **Memory** icon in the sidebar. The plugin row id is `memory-bank`; the package name is `dsh-memory-bank`.
 
 To update: reinstall the same spec (or `git pull` and reload the plugin row). The app itself is not modified.
 
@@ -56,7 +56,7 @@ One tool, five actions:
 
 A short prompt section tells every agent that the bank exists, that pinned entries are already in context, and that the rest must be retrieved before being relied on.
 
-### The settings page
+### The sidebar panel
 
 Search titles, content, and tags; filter by tag; create, edit, pin/unpin, delete (with confirmation). The page polls every 4 seconds, so entries written by the agent appear while it is open.
 
@@ -94,13 +94,13 @@ Limits: title 200 characters, content 20000, up to 20 tags of 40 characters.
 ## Privacy and security
 
 - Everything is stored locally under `~/.dsh/storages/`. The plugin makes no outbound requests and reports no telemetry.
-- The settings page talks to the Host over the existing authenticated DSH connection. The route passes the connection's browser trust fence: requests without the browser session are rejected (401), and cross-site or rebound requests are rejected (403).
+- The sidebar panel talks to the Host over the existing authenticated DSH connection. The route passes the connection's browser trust fence: requests without the browser session are rejected (401), and cross-site or rebound requests are rejected (403).
 - The agent cannot read or write the bank over HTTP; it only has the tool, and the tool cannot pin.
 - Entries are notes, not an enforcement mechanism. The prompt tells the agent not to store secrets, but that is guidance, not a guarantee — do not put credentials in the bank.
 
 ## HTTP API
 
-For tooling and debugging only; the settings page is the intended client. All methods require the authenticated browser session.
+For tooling and debugging only; the sidebar panel is the intended client. All methods require the authenticated browser session.
 
 `GET /dsh-memory/api` → `{ ok, version, items, resident: { limit, used } }`
 
@@ -135,7 +135,7 @@ Files:
 | File | Purpose |
 | --- | --- |
 | `index.js` | Host half: storage domain, `remember` tool, prompt sections, JSON route. |
-| `client.js` | Client half: the `settings.section` page. |
+| `client.js` | Client half: the sidebar icon (`sidebar.panellist`) and the `main` panel. |
 | `cordis.patch.yml` | Inserts the `memory-bank` row. |
 | `locale/en.json`, `locale/zh.json` | Plugin Manager title and description. |
 | `icon.svg` | Plugin icon. |
@@ -151,8 +151,8 @@ MIT. See [LICENSE](LICENSE).
 给 DeepSeek Harness 用的长期记忆库，AI 和人都能读写。
 
 - **AI 侧**：`remember` 工具，动作为 `list` / `read` / `create` / `update` / `delete`；事实类内容先检索再使用。
-- **人侧**：设置里的「记忆库」页，可搜索、按标签筛选、新建、编辑、删除（删除需确认）。
+- **人侧**：侧边栏的「记忆库」面板，可搜索、按标签筛选、新建、编辑、删除（删除需确认）。
 - **常驻**：只有人能把条目设为常驻；常驻内容（身份、边界、硬偏好）每轮注入系统提示，总预算 2000 字符，超出会被拒绝并提示已用/新增数量。AI 的工具没有 `pinned` 参数，也无法通过更新接口改常驻状态。
-- **数据**：只存在本机 `~/.dsh/storages/dsh_memory_bank/`，不联网、不埋点；设置页的接口走 DSH 现有登录态，未登录请求返回 401。
-- **安装**：在 DSH 插件安装框中填 `github:NamesBlues/dsh-Memory-Bank`，或本地目录绝对路径。
+- **数据**：只存在本机 `~/.dsh/storages/dsh_memory_bank/`，不联网、不埋点；侧边栏面板的接口走 DSH 现有登录态，未登录请求返回 401。
+- **安装**：在 DSH 插件安装框中填 `github:NamesBlues/dsh-Memory-Bank`，或本地目录绝对路径；装好后点侧边栏的记忆库图标。
 - **许可**：MIT。
